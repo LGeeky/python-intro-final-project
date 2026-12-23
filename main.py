@@ -28,10 +28,28 @@ def fetch_data():
 
     return response.json()["data"]["objects"]
 
+def process_data(data):
+    """Turn raw records into a list of dicts. Does not call the API."""
+    countries = []
+
+    for item in data:
+        capitals = item.get("capitals") or []
+        capital = capitals[0].get("name", "N/A") if capitals else "N/A"
+
+        countries.append(
+            {
+                "name": item.get("names", {}).get("common", "N/A"),
+                "capital": capital,
+                "region": item.get("region", "N/A"),
+                "population": item.get("population", 0),
+            }
+        )
+
+    return countries
 
 def main():
-    data = fetch_data()
-    print(f"Fetched {len(data)} records.")
+    countries = process_data(fetch_data())
+    print(f"Loaded {len(countries)} countries.")
 
 
 if __name__ == "__main__":
