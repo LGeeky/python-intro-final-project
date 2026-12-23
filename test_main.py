@@ -1,6 +1,6 @@
-from main import process_data
+from main import process_data, search_by_name, filter_by_region, compare_countries
 
-# Records copied from a real response 
+# Records copied from a real response
 COMPLETE_RECORD = {
     "names": {"common": "Albania"},
     "capitals": [{"name": "Tirana"}],
@@ -36,5 +36,26 @@ def test_missing_capital_uses_fallback():
 
 
 def test_empty_data_returns_empty_list():
-    # fetch_data() returns [] when the request fails
     assert process_data([]) == []
+
+SAMPLE = [
+    {"name": "Finland", "capital": "Helsinki", "region": "Europe", "population": 5530719},
+    {"name": "Iceland", "capital": "Reykjavik", "region": "Europe", "population": 366425},
+    {"name": "Kenya", "capital": "Nairobi", "region": "Africa", "population": 53000000},
+]
+
+
+def test_search_is_case_insensitive_and_partial():
+    names = [c["name"] for c in search_by_name(SAMPLE, "LAND")]
+    assert names == ["Finland", "Iceland"]
+
+
+def test_filter_by_region_sorts_by_population():
+    names = [c["name"] for c in filter_by_region(SAMPLE, "europe")]
+    assert names == ["Finland", "Iceland"]
+
+
+def test_compare_countries_reports_larger():
+    message = compare_countries(SAMPLE[0], SAMPLE[1])
+    assert "Finland" in message
+    assert "more people" in message
