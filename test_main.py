@@ -33,7 +33,6 @@ def test_complete_record_has_every_field():
         }
     ]
 
-
 def test_missing_capital_uses_fallback():
     result = process_data([MISSING_CAPITAL_RECORD])
 

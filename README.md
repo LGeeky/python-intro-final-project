@@ -54,10 +54,14 @@ unknown countries, and network or API errors print a message instead of crashing
 
 ## Visualization
 
-![Top 10 most populous countries](population_chart.png)
+[Top 10 most populous countries](population_chart.png)
 
 **What it shows:** A horizontal bar chart of the 10 most populous countries returned by the REST Countries API, with population in millions. It answers the question: *Which countries have the largest populations?* Chose menu option 4 in the CLI to generate `population_chart.png`.
 
 **Main takeaway:** As far as top 10 populous contries: India is the most populous country and Mexico is the least populous country of the top ten.
 
 **Why a bar chart:** A bar chart is the most clear way to compare one number across separate categories. I used horizontal bars for the countries.
+
+## Video Recording
+
+[Watch the project walkthrough](https://www.loom.com/share/b6b407ad28814fc28323c11a2006f811)

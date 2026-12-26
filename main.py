@@ -3,7 +3,7 @@ import requests
 import matplotlib
 
 # ------- Phase 1: Core Program -------
-matplotlib.use("Agg")  # saving charts to files 
+matplotlib.use("Agg")   
 import matplotlib.pyplot as plt
 
 URL = (
@@ -134,7 +134,6 @@ def save_population_chart(countries, filename="population_chart.png", n=10):
         print("No data to chart.")
         return False
 
-    # Reversing so the largest bar ends up at the top of a horizontal chart
     names = [c["name"] for c in top]
     populations = [c["population"] / 1_000_000 for c in top]
 
