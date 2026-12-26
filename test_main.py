@@ -4,6 +4,7 @@ from main import (
     filter_by_region,
     compare_countries,
     top_by_population,
+    save_population_chart,
 )
 
 # Records copied from a real response
@@ -68,3 +69,20 @@ def test_compare_countries_reports_larger():
 def test_top_by_population_returns_largest_first():
     names = [c["name"] for c in top_by_population(SAMPLE, 2)]
     assert names == ["Kenya", "Finland"]
+
+def test_save_population_chart_creates_png(tmp_path):
+    output = tmp_path / "chart.png"
+
+    saved = save_population_chart(SAMPLE, filename=str(output), n=3)
+
+    assert saved is True
+    assert output.exists()
+    assert output.stat().st_size > 0
+
+def test_save_population_chart_with_no_data_returns_false(tmp_path):
+    output = tmp_path / "chart.png"
+
+    saved = save_population_chart([], filename=str(output))
+
+    assert saved is False
+    assert not output.exists()

@@ -4,7 +4,7 @@ A command-line tool that explores country data from the REST Countries API.
 
 ## API being used
 
-[REST Countries](https://restcountries.com), which requires a free API key.
+[REST Countries](https://restcountries.com)
 Signed up at restcountries.com/sign-up to get one.
 
 ## Installing
