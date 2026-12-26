@@ -135,11 +135,12 @@ def save_population_chart(countries, filename="population_chart.png", n=10):
         return False
 
     # Reversing so the largest bar ends up at the top of a horizontal chart
-    names = [c["name"] for c in top][::-1]
-    populations = [c["population"] / 1_000_000 for c in top][::-1]
+    names = [c["name"] for c in top]
+    populations = [c["population"] / 1_000_000 for c in top]
 
     fig, ax = plt.subplots(figsize=(9, 6))
     ax.barh(names, populations, color="steelblue")
+    ax.invert_yaxis()  # putting the largest bar at the top
     ax.set_xlabel("Population (millions)")
     ax.set_ylabel("Country")
     ax.set_title(f"Top {len(top)} Most Populous Countries")
