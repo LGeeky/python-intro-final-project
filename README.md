@@ -21,8 +21,8 @@ pip install -r requirements.txt
 
 The key read from an environment variable but not stored in the code.
 
-- macOS / Linux / Git Bash: `export RESTCOUNTRIES_API_KEY="rc_live_9d4aedc2ca4f4225a0448f19627af44a"`
-- Windows PowerShell: `$env:RESTCOUNTRIES_API_KEY="rc_live_9d4aedc2ca4f4225a0448f19627af44a"`
+- macOS / Linux / Git Bash: `export RESTCOUNTRIES_API_KEY="my_key_here"`
+- Windows PowerShell: `$env:RESTCOUNTRIES_API_KEY="my_key_here"`
 
 ## Running the program
 
