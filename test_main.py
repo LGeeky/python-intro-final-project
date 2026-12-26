@@ -1,4 +1,11 @@
-from main import process_data, search_by_name, filter_by_region, compare_countries
+from main import (
+    process_data,
+    search_by_name,
+    filter_by_region,
+    compare_countries,
+    top_by_population,
+    save_population_chart,
+)
 
 # Records copied from a real response
 COMPLETE_RECORD = {
@@ -26,7 +33,6 @@ def test_complete_record_has_every_field():
             "population": 2335930,
         }
     ]
-
 
 def test_missing_capital_uses_fallback():
     result = process_data([MISSING_CAPITAL_RECORD])
@@ -59,3 +65,34 @@ def test_compare_countries_reports_larger():
     message = compare_countries(SAMPLE[0], SAMPLE[1])
     assert "Finland" in message
     assert "more people" in message
+
+def test_top_by_population_returns_largest_first():
+    names = [c["name"] for c in top_by_population(SAMPLE, 2)]
+    assert names == ["Kenya", "Finland"]
+
+def test_save_population_chart_creates_png(tmp_path):
+    output = tmp_path / "chart.png"
+
+    saved = save_population_chart(SAMPLE, filename=str(output), n=3)
+
+    assert saved is True
+    assert output.exists()
+    assert output.stat().st_size > 0
+
+def test_save_population_chart_with_no_data_returns_false(tmp_path):
+    output = tmp_path / "chart.png"
+
+    saved = save_population_chart([], filename=str(output))
+
+    assert saved is False
+    assert not output.exists()
+
+def test_missing_population_stays_none():
+    record = {"names": {"common": "Nowhere"}, "region": "Europe"}
+    assert process_data([record])[0]["population"] is None
+
+
+def test_compare_with_missing_population_does_not_crash():
+    first = {"name": "A", "capital": "X", "region": "Europe", "population": None}
+    second = {"name": "B", "capital": "Y", "region": "Europe", "population": 100}
+    assert "not available" in compare_countries(first, second)
