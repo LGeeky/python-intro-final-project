@@ -5,7 +5,7 @@ A command-line tool that explores country data from the REST Countries API.
 ## API being used
 
 [REST Countries](https://restcountries.com)
-Signed up at restcountries.com/sign-up to get one.
+Sign up at restcountries.com to get an API key.
 
 ## Installing
 
