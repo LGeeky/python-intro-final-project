@@ -56,7 +56,7 @@ def process_data(data):
                 "name": item.get("names", {}).get("common", "N/A"),
                 "capital": capital,
                 "region": item.get("region", "N/A"),
-                "population": item.get("population", 0),
+                "population": item.get("population"),
             }
         )
 
@@ -76,7 +76,7 @@ def filter_by_region(countries, region):
     """Countries in a region (case-insensitive), largest population first."""
     region = region.strip().lower()
     matches = [c for c in countries if c["region"].lower() == region]
-    return sorted(matches, key=lambda c: c["population"], reverse=True)
+    return sorted(matches, key=lambda c: c["population"] or 0, reverse=True)
 
 
 def find_country(countries, name):
@@ -91,9 +91,11 @@ def find_country(countries, name):
 
 
 def format_country(country):
+    population = country["population"]
+    population_text = f"{population:,}" if population is not None else "N/A"
     return (
         f"{country['name']} - Capital: {country['capital']} | "
-        f"Region: {country['region']} | Population: {country['population']:,}"
+        f"Region: {country['region']} | Population: {population_text}"
     )
 
 
@@ -107,6 +109,10 @@ def print_results(results, empty_message):
 
 def compare_countries(first, second):
     """Return a readable comparison of two countries' populations."""
+    if first["population"] is None or second["population"] is None:
+        missing = first if first["population"] is None else second
+        return f"Population data is not available for {missing['name']}."
+
     if first["population"] == second["population"]:
         return f"{first['name']} and {second['name']} have the same population."
 
@@ -119,17 +125,18 @@ def compare_countries(first, second):
         f"than {smaller['name']} ({smaller['population']:,})."
     )
 
-
 # ---------- Code for Visualization ----------
 
 def top_by_population(countries, n=10):
     """Return the n most populous countries, largest first."""
-    return sorted(countries, key=lambda c: c["population"], reverse=True)[:n]
+    return sorted(countries, key=lambda c: c["population"] or 0, reverse=True)[:n]
 
 
 def save_population_chart(countries, filename="population_chart.png", n=10):
     """Save a bar chart of the n most populous countries. Returns True if saved."""
-    top = top_by_population(countries, n)
+    top = top_by_population(
+        [c for c in countries if c["population"] is not None], n
+    )
     if not top:
         print("No data to chart.")
         return False

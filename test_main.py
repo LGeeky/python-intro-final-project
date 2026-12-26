@@ -86,3 +86,13 @@ def test_save_population_chart_with_no_data_returns_false(tmp_path):
 
     assert saved is False
     assert not output.exists()
+
+def test_missing_population_stays_none():
+    record = {"names": {"common": "Nowhere"}, "region": "Europe"}
+    assert process_data([record])[0]["population"] is None
+
+
+def test_compare_with_missing_population_does_not_crash():
+    first = {"name": "A", "capital": "X", "region": "Europe", "population": None}
+    second = {"name": "B", "capital": "Y", "region": "Europe", "population": 100}
+    assert "not available" in compare_countries(first, second)
