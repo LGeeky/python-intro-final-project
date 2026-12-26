@@ -1,4 +1,10 @@
-from main import process_data, search_by_name, filter_by_region, compare_countries
+from main import (
+    process_data,
+    search_by_name,
+    filter_by_region,
+    compare_countries,
+    top_by_population,
+)
 
 # Records copied from a real response
 COMPLETE_RECORD = {
@@ -59,3 +65,7 @@ def test_compare_countries_reports_larger():
     message = compare_countries(SAMPLE[0], SAMPLE[1])
     assert "Finland" in message
     assert "more people" in message
+
+def test_top_by_population_returns_largest_first():
+    names = [c["name"] for c in top_by_population(SAMPLE, 2)]
+    assert names == ["Kenya", "Finland"]
