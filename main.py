@@ -1,6 +1,10 @@
-# Core Program for fetching and processing country data
 import os
 import requests
+import matplotlib
+
+# ------- Phase 1: Core Program -------
+matplotlib.use("Agg")  # saving charts to files 
+import matplotlib.pyplot as plt
 
 URL = (
     "https://api.restcountries.com/countries/v5"
@@ -9,25 +13,34 @@ URL = (
 
 
 def fetch_data():
-    """Fetch country data. Returns a list of raw records, or [] on failure."""
+    """Fetch all country records, 100 per request. Returns [] on failure."""
     api_key = os.environ.get("RESTCOUNTRIES_API_KEY")
     if not api_key:
         print("No API key found. Set RESTCOUNTRIES_API_KEY and try again.")
         return []
 
     headers = {"Authorization": f"Bearer {api_key}"}
+    records = []
+    offset = 0
+    more = True
 
-    try:
-        response = requests.get(URL, headers=headers)
-    except requests.exceptions.RequestException:
-        print("Error: Could not reach the server. Check your connection and try again.")
-        return []
+    while more:
+        try:
+            response = requests.get(f"{URL}&offset={offset}", headers=headers)
+        except requests.exceptions.RequestException:
+            print("Error: Could not reach the server. Check your connection and try again.")
+            return []
 
-    if response.status_code != 200:
-        print(f"Error: Request failed with status code {response.status_code}.")
-        return []
+        if response.status_code != 200:
+            print(f"Error: Request failed with status code {response.status_code}.")
+            return []
 
-    return response.json()["data"]["objects"]
+        data = response.json()["data"]
+        records.extend(data["objects"])
+        more = data.get("meta", {}).get("more", False)
+        offset += 100
+
+    return records
 
 
 def process_data(data):
@@ -50,7 +63,7 @@ def process_data(data):
     return countries
 
 
-# CLI tool 
+# ---------- Phase 2: CLI tool ----------
 
 
 def search_by_name(countries, term):
@@ -107,6 +120,38 @@ def compare_countries(first, second):
     )
 
 
+# ---------- Code for Visualization ----------
+
+def top_by_population(countries, n=10):
+    """Return the n most populous countries, largest first."""
+    return sorted(countries, key=lambda c: c["population"], reverse=True)[:n]
+
+
+def save_population_chart(countries, filename="population_chart.png", n=10):
+    """Save a bar chart of the n most populous countries. Returns True if saved."""
+    top = top_by_population(countries, n)
+    if not top:
+        print("No data to chart.")
+        return False
+
+    # Reversing so the largest bar ends up at the top of a horizontal chart
+    names = [c["name"] for c in top][::-1]
+    populations = [c["population"] / 1_000_000 for c in top][::-1]
+
+    fig, ax = plt.subplots(figsize=(9, 6))
+    ax.barh(names, populations, color="steelblue")
+    ax.set_xlabel("Population (millions)")
+    ax.set_ylabel("Country")
+    ax.set_title(f"Top {len(top)} Most Populous Countries")
+    fig.tight_layout()
+    fig.savefig(filename, dpi=150)
+    plt.close(fig)
+    return True
+
+
+# ---------- Code for Menus ----------
+
+
 def ask(prompt):
     """input() that returns '' instead of crashing if input ends."""
     try:
@@ -146,7 +191,7 @@ def compare_menu(countries):
 
 
 def main():
-    countries = process_data(fetch_data())  # fetched once, before the menu loop
+    countries = process_data(fetch_data())  
 
     if not countries:
         print("No country data available. Exiting.")
@@ -157,8 +202,9 @@ def main():
         print("1. Search by name")
         print("2. Filter by region")
         print("3. Compare two countries")
-        print("4. Quit")
-        choice = ask("Choose an option (1-4): ")
+        print("4. Save population chart (PNG)")
+        print("5. Quit")
+        choice = ask("Choose an option (1-5): ")
 
         if choice == "1":
             search_menu(countries)
@@ -167,10 +213,13 @@ def main():
         elif choice == "3":
             compare_menu(countries)
         elif choice == "4":
+            if save_population_chart(countries):
+                print("Chart saved as population_chart.png")
+        elif choice == "5":
             print("Goodbye!")
             break
         else:
-            print("Invalid choice. Please enter 1, 2, 3, or 4.")
+            print("Invalid choice. Please enter 1, 2, 3, 4, or 5.")
 
 
 if __name__ == "__main__":
